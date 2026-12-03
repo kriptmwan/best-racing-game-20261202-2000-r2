@@ -334,6 +334,24 @@ export function drawFrame(c, vw, vh, st) {
     c.fillStyle = g;
     c.fillRect(0, 0, vw, vh);
   }
+  // Speed streaks at high speed: short radial lines at the screen edges.
+  const spd = Math.abs(player.speed);
+  if (spd > 300 && st.screen === 'race') {
+    const f = Math.min(1, (spd - 300) / 90);
+    c.save();
+    c.strokeStyle = `rgba(255,255,255,${(0.22 * f).toFixed(3)})`;
+    c.lineWidth = 2;
+    c.beginPath();
+    const cx = vw / 2, cy = vh / 2;
+    const r0 = Math.hypot(vw, vh) * 0.42, r1 = r0 + 40 + 50 * f;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU + st.time * 0.05;
+      c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    }
+    c.stroke();
+    c.restore();
+  }
   drawHUD(c, vw, vh, st);
 }
 

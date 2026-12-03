@@ -283,10 +283,28 @@ function stepRace(dt) {
         }
       }
     }
-    // Skid marks + dust.
-    if (car.sliding && Math.abs(car.speed) > 60) {
+    // Skid marks + tyre smoke on any real slip (not only full slides), so
+    // cornering visibly leaves marks; wet spray in the rain.
+    const slip = Math.abs(car.latVel);
+    if (slip > 30 && Math.abs(car.speed) > 60) {
       state.skids.push({ x: car.x, y: car.y, angle: car.angle, life: 1 });
       if (state.skids.length > 500) state.skids.shift();
+      if (state.rng() < (slip > 55 ? 0.7 : 0.3)) {
+        const bx = car.x - Math.cos(car.angle) * 22, by = car.y - Math.sin(car.angle) * 22;
+        state.particles.push({
+          x: bx + (state.rng() - 0.5) * 18, y: by + (state.rng() - 0.5) * 18,
+          vx: (state.rng() - 0.5) * 36, vy: (state.rng() - 0.5) * 36,
+          life: 0.9, max: 0.9, color: '#d5dde6', size: 7 + state.rng() * 7, grow: 14,
+        });
+      }
+    }
+    if (track.def.weather === 'rain' && Math.abs(car.speed) > 150 && state.rng() < 0.5) {
+      const bx = car.x - Math.cos(car.angle) * 24, by = car.y - Math.sin(car.angle) * 24;
+      state.particles.push({
+        x: bx + (state.rng() - 0.5) * 22, y: by + (state.rng() - 0.5) * 22,
+        vx: (state.rng() - 0.5) * 60, vy: (state.rng() - 0.5) * 60,
+        life: 0.5, max: 0.5, color: '#bcdcf5', size: 3 + state.rng() * 4, grow: 6,
+      });
     }
     if (car.offTrack && Math.abs(car.speed) > 80 && state.rng() < 0.4) {
       state.particles.push({
@@ -296,10 +314,13 @@ function stepRace(dt) {
       });
     }
   }
-  // Fade marks / particles.
+  // Fade marks / particles (smoke puffs grow as they fade).
   for (const m of state.skids) m.life -= dt * 0.05;
   state.skids = state.skids.filter((m) => m.life > 0);
-  for (const p of state.particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  for (const p of state.particles) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.grow) p.size += p.grow * dt;
+  }
   state.particles = state.particles.filter((p) => p.life > 0);
   // Rain streaks.
   for (const d of state.rain) {
@@ -411,7 +432,7 @@ function applyShot() {
   startRace();
   if (SHOT === 'grid') return; // countdown frame
   // Fast-forward the race deterministically so the shot shows real racing.
-  const target = SHOT === 'results' ? 9999 : 9; // seconds to simulate
+  const target = SHOT === 'results' ? 9999 : 12; // seconds to simulate
   state.countdown = -1; state.banner = null;
   const dt = 1 / 60;
   if (SHOT === 'results') {
@@ -456,8 +477,6 @@ function applyShot() {
     const p = state.player;
     const input = aiInput(state.track, { ...p, pace: 0.99, aiStats: state.setup.st }, state.setup.st, state.rng, state.raceTime, 6);
     state.keys = {};
-    // Reuse the normal step but with autopilot input for the player.
-    const realInput = playerInput;
     state.raceTime += dt;
     const t = state.raceTime;
     for (const car of state.cars) {
@@ -475,8 +494,17 @@ function applyShot() {
           if (car.lap > TOTAL_LAPS) { car.finished = true; car.finishTime = t; }
         }
       }
-      if (car.sliding && Math.abs(car.speed) > 60) {
+      const slip = Math.abs(car.latVel);
+      if (slip > 30 && Math.abs(car.speed) > 60) {
         state.skids.push({ x: car.x, y: car.y, angle: car.angle, life: 1 });
+        if (state.rng() < (slip > 55 ? 0.7 : 0.3) && state.particles.length < 80) {
+          state.particles.push({
+            x: car.x - Math.cos(car.angle) * 22 + (state.rng() - 0.5) * 18,
+            y: car.y - Math.sin(car.angle) * 22 + (state.rng() - 0.5) * 18,
+            vx: (state.rng() - 0.5) * 36, vy: (state.rng() - 0.5) * 36,
+            life: 0.9, max: 0.9, color: '#d5dde6', size: 7 + state.rng() * 7, grow: 14,
+          });
+        }
       }
     }
     const b = state.track.bounds;
