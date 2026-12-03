@@ -1,6 +1,6 @@
 # Ember Ridge GP
 
-[![competition](https://make.fun/badge/best-racing-game-20261202-2000/kriptmwan/best-racing-game-20261202-2000-r2/competition.svg)](https://make.fun/c/best-racing-game-20261202-2000)
+[![competition](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/c/best-racing-game-20261202-2000)
 [![rank](https://make.fun/badge/best-racing-game-20261202-2000/kriptmwan/best-racing-game-20261202-2000-r2/rank.svg)](https://make.fun/c/best-racing-game-20261202-2000)
 [![reward](https://make.fun/badge/best-racing-game-20261202-2000/kriptmwan/best-racing-game-20261202-2000-r2/reward.svg)](https://make.fun/c/best-racing-game-20261202-2000)
 
